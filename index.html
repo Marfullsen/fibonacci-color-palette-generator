@@ -1,0 +1,1553 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Fibonacci Palette Studio</title>
+  <style>
+    :root {
+      --bg: #0e1015;
+      --surface: #171a22;
+      --surface-2: #1f232e;
+      --border: #2c3140;
+      --text: #f3f4f6;
+      --muted: #9ca3af;
+      --accent: #eab308;
+      --shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+      --radius: 14px;
+    }
+
+    [data-theme="light"] {
+      --bg: #f5f5f3;
+      --surface: #ffffff;
+      --surface-2: #f0f1f4;
+      --border: #e1e3e8;
+      --text: #14171f;
+      --muted: #646b7a;
+      --shadow: 0 10px 30px rgba(15, 23, 42, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100vh;
+      transition: background 0.25s ease, color 0.25s ease;
+    }
+
+    .app {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 24px 20px 60px;
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
+    }
+
+    .is-hidden {
+      display: none !important;
+    }
+
+    /* Header */
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      display: grid;
+      place-items: center;
+    }
+
+    .brand h1 {
+      font-size: 1.35rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .brand p {
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .header-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    button, select, input {
+      font: inherit;
+      color: inherit;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 8px 13px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      cursor: pointer;
+      font-size: 0.86rem;
+      font-weight: 500;
+      transition: transform 0.12s ease, background 0.15s ease, border-color 0.15s ease, opacity 0.15s ease;
+    }
+
+    .btn:hover {
+      background: var(--surface-2);
+      border-color: var(--muted);
+    }
+
+    .btn:active {
+      transform: scale(0.97);
+    }
+
+    .btn-primary {
+      background: var(--text);
+      color: var(--bg);
+      border-color: var(--text);
+    }
+
+    .btn-primary:hover {
+      opacity: 0.9;
+      background: var(--text);
+    }
+
+    .btn-toggle.off {
+      opacity: 0.58;
+      background: transparent;
+      border-style: dashed;
+    }
+
+    .btn-tab.active {
+      background: var(--surface-2);
+      border-color: var(--text);
+      font-weight: 600;
+    }
+
+    /* Controls Panel */
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      box-shadow: var(--shadow);
+    }
+
+    .controls-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 16px;
+      align-items: start;
+    }
+
+    .control-group {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .control-label {
+      font-size: 0.76rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      font-weight: 600;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .seed-input-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 5px 10px;
+      height: 41px;
+    }
+
+    input[type="color"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 28px;
+      height: 28px;
+      border: none;
+      background: none;
+      cursor: pointer;
+      padding: 0;
+      flex-shrink: 0;
+    }
+
+    input[type="color"]::-webkit-color-swatch-wrapper {
+      padding: 0;
+    }
+
+    input[type="color"]::-webkit-color-swatch {
+      border-radius: 7px;
+      border: 1px solid rgba(255,255,255,0.2);
+    }
+
+    .hex-text {
+      background: transparent;
+      border: none;
+      outline: none;
+      width: 100%;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.9rem;
+      text-transform: uppercase;
+    }
+
+    .text-input {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 7px 11px;
+      font-size: 0.85rem;
+      outline: none;
+      width: 100%;
+    }
+
+    .text-input:focus, select:focus {
+      border-color: var(--muted);
+    }
+
+    select {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 12px;
+      font-size: 0.88rem;
+      outline: none;
+      cursor: pointer;
+      height: 41px;
+    }
+
+    .segmented {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 3px;
+      gap: 3px;
+      height: 41px;
+    }
+
+    .seg-btn {
+      border: none;
+      background: transparent;
+      padding: 6px 0;
+      border-radius: 7px;
+      cursor: pointer;
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--muted);
+      transition: all 0.15s ease;
+    }
+
+    .seg-btn.active {
+      background: var(--surface);
+      color: var(--text);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--text);
+      cursor: pointer;
+      margin: 10px 0;
+    }
+
+    .formula-bar {
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.84rem;
+      color: var(--muted);
+    }
+
+    .formula-pill {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      padding: 4px 10px;
+      border-radius: 999px;
+      color: var(--text);
+      font-size: 0.8rem;
+    }
+
+    /* Swatches Grid */
+    .swatches-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 14px;
+    }
+
+    .swatch-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      box-shadow: var(--shadow);
+      cursor: pointer;
+      transition: transform 0.16s ease, box-shadow 0.16s ease;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .swatch-card:hover {
+      transform: translateY(-4px);
+    }
+
+    .swatch-color {
+      height: 148px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: relative;
+    }
+
+    .swatch-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .swatch-bottom {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .fib-badge {
+      font-family: ui-monospace, monospace;
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 999px;
+      backdrop-filter: blur(6px);
+    }
+
+    .wcag-badge {
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 6px;
+      letter-spacing: 0.03em;
+    }
+
+    .role-badge {
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      padding: 3px 8px;
+      border-radius: 6px;
+      max-width: 115px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .swatch-copy-hint {
+      font-size: 0.73rem;
+      font-weight: 600;
+      opacity: 0;
+      transition: opacity 0.15s ease;
+    }
+
+    .swatch-card:hover .swatch-copy-hint {
+      opacity: 0.9;
+    }
+
+    .swatch-info {
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .swatch-hex {
+      font-family: ui-monospace, monospace;
+      font-weight: 700;
+      font-size: 1rem;
+      letter-spacing: 0.02em;
+    }
+
+    .swatch-meta {
+      font-family: ui-monospace, monospace;
+      font-size: 0.74rem;
+      color: var(--muted);
+    }
+
+    /* Proportion Strip */
+    .proportion-section {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .section-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .section-title {
+      font-size: 0.95rem;
+      font-weight: 600;
+    }
+
+    .section-sub {
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .proportion-bar {
+      height: 44px;
+      border-radius: 12px;
+      overflow: hidden;
+      display: flex;
+      border: 1px solid var(--border);
+    }
+
+    .prop-segment {
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: ui-monospace, monospace;
+      font-size: 0.74rem;
+      font-weight: 600;
+      transition: flex-grow 0.3s ease;
+      cursor: pointer;
+      overflow: hidden;
+      white-space: nowrap;
+    }
+
+    /* Lower Two-Column Stage */
+    .lower-grid {
+      display: grid;
+      grid-template-columns: 1fr 1.15fr;
+      gap: 20px;
+    }
+
+    @media (max-width: 900px) {
+      .lower-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .viz-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      min-height: 320px;
+    }
+
+    svg#spiralSvg {
+      width: 100%;
+      max-width: 340px;
+      height: auto;
+      overflow: visible;
+    }
+
+    /* UI Mockup Preview */
+    .mockup-frame {
+      border-radius: 12px;
+      padding: 20px;
+      border: 1px solid rgba(128, 128, 128, 0.25);
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      transition: all 0.25s ease;
+    }
+
+    .mockup-nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .mockup-dots {
+      display: flex;
+      gap: 6px;
+    }
+
+    .mockup-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+    }
+
+    .mockup-card {
+      padding: 16px;
+      border-radius: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .mockup-badges {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .mockup-pill {
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 600;
+    }
+
+    .mockup-actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .mockup-cta {
+      padding: 8px 16px;
+      border-radius: 8px;
+      border: none;
+      font-weight: 600;
+      font-size: 0.85rem;
+      cursor: default;
+    }
+
+    .mockup-sec {
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 0.83rem;
+      cursor: default;
+      background: transparent;
+    }
+
+    /* Export Tabs */
+    .export-tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .export-actions-right {
+      display: flex;
+      gap: 8px;
+      margin-left: auto;
+      flex-wrap: wrap;
+    }
+
+    pre.code-box {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.8rem;
+      overflow-x: auto;
+      max-height: 220px;
+      line-height: 1.55;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: var(--text);
+      color: var(--bg);
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.22s ease;
+      box-shadow: var(--shadow);
+      z-index: 100;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+<body data-theme="dark">
+  <div class="app">
+    <header>
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <rect x="2" y="2" width="20" height="20" rx="3" opacity="0.35"/>
+            <path d="M2 14h8v8M10 14V6h12M10 10h4v4"/>
+            <path d="M2 22A20 20 0 0 1 22 2" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div>
+          <h1>Fibonacci Palette Studio</h1>
+          <p>Harmonic color generation via Golden Ratio &amp; Fibonacci sequences</p>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <button class="btn btn-toggle" id="toggleSwatchesBtn" aria-pressed="true" title="Show or hide color swatches">
+          <span id="swatchesToggleIcon">👁</span>
+          <span id="swatchesToggleLabel">Hide Swatches</span>
+        </button>
+        <button class="btn btn-toggle" id="toggleProportionsBtn" aria-pressed="true" title="Show or hide Fibonacci proportion bar">
+          <span id="proportionsToggleIcon">📊</span>
+          <span id="proportionsToggleLabel">Hide Proportions</span>
+        </button>
+        <button class="btn" id="themeBtn" title="Toggle light/dark UI">
+          <span id="themeIcon">☀️</span>
+          <span id="themeLabel">Light UI</span>
+        </button>
+        <button class="btn" id="randomBtn">🎲 Random Seed</button>
+      </div>
+    </header>
+
+    <!-- Controls -->
+    <section class="panel">
+      <div class="controls-grid">
+        <div class="control-group">
+          <label class="control-label" for="seedColorPicker">Seed Color</label>
+          <div class="seed-input-wrap">
+            <input type="color" id="seedColorPicker" value="#3B82F6" aria-label="Seed color picker" />
+            <input type="text" id="seedHexInput" class="hex-text" value="#3B82F6" maxlength="7" aria-label="Seed hex code" />
+          </div>
+        </div>
+
+        <div class="control-group">
+          <label class="control-label" for="seedRoleSelect">Seed Color Role</label>
+          <select id="seedRoleSelect" aria-label="Seed color role">
+            <option value="primary" selected>Primary</option>
+            <option value="secondary">Secondary</option>
+            <option value="background">Background</option>
+            <option value="text">Text</option>
+            <option value="accent">Accent</option>
+            <option value="other">Other (Custom)</option>
+          </select>
+          <input
+            type="text"
+            id="customRoleInput"
+            class="text-input is-hidden"
+            placeholder="Custom role (e.g. Border)"
+            maxlength="20"
+            aria-label="Custom seed role name"
+          />
+        </div>
+
+        <div class="control-group">
+          <label class="control-label" for="algoSelect">Fibonacci Algorithm</label>
+          <select id="algoSelect">
+            <option value="golden-angle">Golden Angle Phyllotaxis (137.5°)</option>
+            <option value="fib-modulo">Fibonacci Modulo Hue (Fₙ × θ)</option>
+            <option value="phi-harmonic">Phi Ratio Harmonics (Fₙ / Fₙ₊₁)</option>
+            <option value="fib-tonal">Fibonacci Tonal Scale (ΔL / ΔS)</option>
+          </select>
+        </div>
+
+        <div class="control-group">
+          <span class="control-label">Swatches (Fₙ Count)</span>
+          <div class="segmented" id="countSelector" role="group" aria-label="Palette size">
+            <button class="seg-btn" data-count="3">3</button>
+            <button class="seg-btn active" data-count="5">5</button>
+            <button class="seg-btn" data-count="8">8</button>
+            <button class="seg-btn" data-count="13">13</button>
+          </div>
+        </div>
+
+        <div class="control-group">
+          <label class="control-label" for="offsetSlider">
+            <span>Sequence Start</span>
+            <span id="offsetVal">F₁ = 1</span>
+          </label>
+          <input type="range" id="offsetSlider" min="1" max="10" value="1" />
+        </div>
+
+        <div class="control-group">
+          <label class="control-label" for="spreadSlider">
+            <span>Harmonic Spread</span>
+            <span id="spreadVal">1.0×</span>
+          </label>
+          <input type="range" id="spreadSlider" min="0.25" max="2.5" step="0.05" value="1.0" />
+        </div>
+      </div>
+
+      <div class="formula-bar">
+        <span id="algoDesc">Steps hues around the wheel by the Golden Angle (360° / φ² ≈ 137.508°), modulating tone via Fibonacci oscillations.</span>
+        <span class="formula-pill" id="fibSeqDisplay">F = [1, 1, 2, 3, 5]</span>
+      </div>
+    </section>
+
+    <!-- Swatches -->
+    <section class="swatches-grid" id="swatchesGrid" aria-label="Generated color palette"></section>
+
+    <!-- Fibonacci Proportion Bar -->
+    <section class="panel proportion-section" id="proportionSection">
+      <div class="section-header">
+        <span class="section-title">Fibonacci Visual Weight Distribution</span>
+        <span class="section-sub">Proportional area weighted by descending Fibonacci numbers (e.g., dominant surface → minor accent)</span>
+      </div>
+      <div class="proportion-bar" id="proportionBar"></div>
+    </section>
+
+    <!-- Lower Stage: Spiral Visualizer + Preview & Export -->
+    <section class="lower-grid">
+      <div class="panel viz-wrap">
+        <div class="section-header" style="width: 100%;">
+          <span class="section-title">Golden Spiral &amp; Hue Geometry</span>
+          <span class="section-sub">φ ≈ 1.61803</span>
+        </div>
+        <svg id="spiralSvg" viewBox="-165 -165 330 330" aria-label="Fibonacci spiral color visualization"></svg>
+      </div>
+
+      <div class="panel" style="display: flex; flex-direction: column; gap: 18px;">
+        <div class="section-header">
+          <span class="section-title">Live UI Application Preview</span>
+          <span class="section-sub" id="mockupRoleSummary">Seed assigned as Primary</span>
+        </div>
+
+        <div class="mockup-frame" id="mockupFrame">
+          <div class="mockup-nav">
+            <strong id="mockupTitle">Fibonacci Design System</strong>
+            <div class="mockup-dots" id="mockupDots"></div>
+          </div>
+          <div class="mockup-card" id="mockupCard">
+            <div style="font-weight: 700; font-size: 1.05rem;">Proportional Contrast</div>
+            <p id="mockupBody" style="font-size: 0.85rem; opacity: 0.9;">
+              Colors derived from Fibonacci ratios naturally balance dominant surfaces with vibrant focal accents.
+            </p>
+            <div class="mockup-badges" id="mockupBadges"></div>
+            <div class="mockup-actions">
+              <button class="mockup-cta" id="mockupCta">Primary Action</button>
+              <button class="mockup-sec" id="mockupSec">Secondary</button>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <div class="export-tabs">
+            <button class="btn btn-tab active" data-export="css">CSS Variables</button>
+            <button class="btn btn-tab" data-export="json">JSON</button>
+            <button class="btn btn-tab" data-export="tailwind">Tailwind</button>
+            <div class="export-actions-right">
+              <button class="btn btn-primary" id="copyCodeBtn">📋 Copy Snippet</button>
+              <button class="btn" id="downloadSvgBtn">⬇ Export SVG</button>
+            </div>
+          </div>
+          <pre class="code-box" id="codeOutput"></pre>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (() => {
+      const PHI = (1 + Math.sqrt(5)) / 2;
+      const GOLDEN_ANGLE = 360 / (PHI * PHI);
+
+      const FIB = [0, 1];
+      for (let i = 2; i <= 30; i++) {
+        FIB[i] = FIB[i - 1] + FIB[i - 2];
+      }
+
+      const CORE_ROLES = ["primary", "secondary", "accent", "background", "text"];
+      const EXTRA_ROLES = ["surface", "muted", "border", "highlight", "info", "subtle", "tint-1", "tint-2"];
+
+      const state = {
+        seedHex: "#3B82F6",
+        seedRole: "primary",
+        customRoleLabel: "custom",
+        algorithm: "golden-angle",
+        count: 5,
+        offset: 1,
+        spread: 1.0,
+        exportFormat: "css",
+        showSwatches: true,
+        showProportions: true,
+        palette: []
+      };
+
+      // DOM Elements
+      const seedPicker = document.getElementById("seedColorPicker");
+      const seedHexInput = document.getElementById("seedHexInput");
+      const seedRoleSelect = document.getElementById("seedRoleSelect");
+      const customRoleInput = document.getElementById("customRoleInput");
+      const algoSelect = document.getElementById("algoSelect");
+      const countSelector = document.getElementById("countSelector");
+      const offsetSlider = document.getElementById("offsetSlider");
+      const offsetVal = document.getElementById("offsetVal");
+      const spreadSlider = document.getElementById("spreadSlider");
+      const spreadVal = document.getElementById("spreadVal");
+      const algoDesc = document.getElementById("algoDesc");
+      const fibSeqDisplay = document.getElementById("fibSeqDisplay");
+      const swatchesGrid = document.getElementById("swatchesGrid");
+      const proportionSection = document.getElementById("proportionSection");
+      const proportionBar = document.getElementById("proportionBar");
+      const spiralSvg = document.getElementById("spiralSvg");
+      const codeOutput = document.getElementById("codeOutput");
+      const toast = document.getElementById("toast");
+
+      const toggleSwatchesBtn = document.getElementById("toggleSwatchesBtn");
+      const swatchesToggleLabel = document.getElementById("swatchesToggleLabel");
+      const toggleProportionsBtn = document.getElementById("toggleProportionsBtn");
+      const proportionsToggleLabel = document.getElementById("proportionsToggleLabel");
+
+      // Helpers
+      function clamp(val, min, max) {
+        return Math.min(max, Math.max(min, val));
+      }
+
+      function mod(n, m) {
+        return ((n % m) + m) % m;
+      }
+
+      function slugifyRole(str) {
+        return (str || "custom")
+          .toLowerCase()
+          .trim()
+          .replace(/[^a-z0-9]+/g, "-")
+          .replace(/^-+|-+$/g, "") || "custom";
+      }
+
+      function getActiveSeedRoleLabel() {
+        if (state.seedRole === "other") {
+          const clean = customRoleInput.value.trim();
+          return clean || "Other";
+        }
+        return state.seedRole.charAt(0).toUpperCase() + state.seedRole.slice(1);
+      }
+
+      function getActiveSeedRoleSlug() {
+        if (state.seedRole === "other") {
+          return slugifyRole(customRoleInput.value);
+        }
+        return state.seedRole;
+      }
+
+      function hexToRgb(hex) {
+        const clean = hex.replace("#", "");
+        const full = clean.length === 3
+          ? clean.split("").map(c => c + c).join("")
+          : clean;
+        const num = parseInt(full, 16);
+        return {
+          r: (num >> 16) & 255,
+          g: (num >> 8) & 255,
+          b: num & 255
+        };
+      }
+
+      function rgbToHex(r, g, b) {
+        return "#" + [r, g, b]
+          .map(x => clamp(Math.round(x), 0, 255).toString(16).padStart(2, "0"))
+          .join("")
+          .toUpperCase();
+      }
+
+      function rgbToHsl(r, g, b) {
+        r /= 255; g /= 255; b /= 255;
+        const max = Math.max(r, g, b), min = Math.min(r, g, b);
+        let h = 0, s = 0;
+        const l = (max + min) / 2;
+
+        if (max !== min) {
+          const d = max - min;
+          s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+          switch (max) {
+            case r: h = (g - b) / d + (g < b ? 6 : 0); break;
+            case g: h = (b - r) / d + 2; break;
+            case b: h = (r - g) / d + 4; break;
+          }
+          h /= 6;
+        }
+        return {
+          h: Math.round(h * 360),
+          s: Math.round(s * 100),
+          l: Math.round(l * 100)
+        };
+      }
+
+      function hslToRgb(h, s, l) {
+        h = mod(h, 360) / 360;
+        s = clamp(s, 0, 100) / 100;
+        l = clamp(l, 0, 100) / 100;
+
+        if (s === 0) {
+          const v = Math.round(l * 255);
+          return { r: v, g: v, b: v };
+        }
+
+        const hue2rgb = (p, q, t) => {
+          if (t < 0) t += 1;
+          if (t > 1) t -= 1;
+          if (t < 1 / 6) return p + (q - p) * 6 * t;
+          if (t < 1 / 2) return q;
+          if (t < 2 / 3) return p + (q - p) * (2 / 3 - t) * 6;
+          return p;
+        };
+
+        const q = l < 0.5 ? l * (1 + s) : l + s - l * s;
+        const p = 2 * l - q;
+        return {
+          r: Math.round(hue2rgb(p, q, h + 1 / 3) * 255),
+          g: Math.round(hue2rgb(p, q, h) * 255),
+          b: Math.round(hue2rgb(p, q, h - 1 / 3) * 255)
+        };
+      }
+
+      function relativeLuminance({ r, g, b }) {
+        const [rs, gs, bs] = [r, g, b].map(c => {
+          c /= 255;
+          return c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4);
+        });
+        return 0.2126 * rs + 0.7152 * gs + 0.0722 * bs;
+      }
+
+      function contrastRatio(rgbA, rgbB) {
+        const l1 = relativeLuminance(rgbA);
+        const l2 = relativeLuminance(rgbB);
+        return (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
+      }
+
+      function getReadableInk(rgb) {
+        const lum = relativeLuminance(rgb);
+        const whiteContrast = 1.05 / (lum + 0.05);
+        const blackContrast = (lum + 0.05) / 0.05;
+        const useWhite = whiteContrast >= blackContrast;
+        const ratio = Math.max(whiteContrast, blackContrast);
+        return {
+          ink: useWhite ? "#FFFFFF" : "#111318",
+          pillBg: useWhite ? "rgba(0,0,0,0.28)" : "rgba(255,255,255,0.45)",
+          ratio: ratio.toFixed(1),
+          grade: ratio >= 7 ? "AAA" : ratio >= 4.5 ? "AA" : "AA+"
+        };
+      }
+
+      const ALGO_DESCRIPTIONS = {
+        "golden-angle": "Steps hues around the wheel by the Golden Angle (360° / φ² ≈ 137.508°), modulating tone via Fibonacci oscillations.",
+        "fib-modulo": "Projects Fibonacci numbers Fₙ directly onto the 360° color wheel using Hᵢ = (H₀ + Fₙ × 21° × spread) mod 360.",
+        "phi-harmonic": "Uses consecutive Fibonacci ratios (Fₙ / Fₙ₊₁ → 0.618) to balance complementary hues, saturation, and lightness.",
+        "fib-tonal": "Builds a cohesive tonal scale around the seed hue using normalized Fibonacci intervals for lightness and chroma."
+      };
+
+      // Assign semantic role per swatch index
+      function buildRoleList(count) {
+        const seedSlug = getActiveSeedRoleSlug();
+        const seedLabel = getActiveSeedRoleLabel();
+        const remaining = [...CORE_ROLES, ...EXTRA_ROLES].filter(r => r !== seedSlug);
+        const roles = [{ slug: seedSlug, label: seedLabel, isSeed: true }];
+
+        for (let i = 1; i < count; i++) {
+          const slug = remaining[i - 1] || `color-${i + 1}`;
+          roles.push({
+            slug,
+            label: slug.replace("-", " ").replace(/\b\w/g, m => m.toUpperCase()),
+            isSeed: false
+          });
+        }
+        return roles;
+      }
+
+      // Palette Generation Engine
+      function generatePalette() {
+        const seedRgb = hexToRgb(state.seedHex);
+        const seedHsl = rgbToHsl(seedRgb.r, seedRgb.g, seedRgb.b);
+        const roles = buildRoleList(state.count);
+        const colors = [];
+        const usedFibs = [];
+
+        // If seed is Background or Text (often neutral/extreme L), compute healthy chromatic base for companion accents
+        const isNeutralSeed = state.seedRole === "background" || state.seedRole === "text";
+        const workS = isNeutralSeed && seedHsl.s < 32 ? 68 : seedHsl.s;
+        const workL = isNeutralSeed && (seedHsl.l < 22 || seedHsl.l > 80) ? 54 : seedHsl.l;
+
+        for (let i = 0; i < state.count; i++) {
+          const fibIndex = state.offset + i;
+          const fn = FIB[fibIndex];
+          const fnNext = FIB[fibIndex + 1];
+          const ratio = fn / fnNext;
+          usedFibs.push(fn);
+
+          const role = roles[i];
+          let h = seedHsl.h;
+          let s = seedHsl.s;
+          let l = seedHsl.l;
+
+          if (i === 0) {
+            // Keep Seed Color exact to user input
+            h = seedHsl.h;
+            s = seedHsl.s;
+            l = seedHsl.l;
+          } else if (state.algorithm === "golden-angle") {
+            h = mod(seedHsl.h + i * GOLDEN_ANGLE * state.spread, 360);
+            const phase = (i * PHI) % 1;
+            const wave = Math.sin(phase * Math.PI * 2);
+            s = clamp(workS + wave * 16 * state.spread, 22, 95);
+            l = clamp(workL + ((i % 2 === 0 ? 1 : -1) * (10 + (fn % 18))) * Math.min(state.spread, 1.4), 16, 86);
+          } else if (state.algorithm === "fib-modulo") {
+            h = mod(seedHsl.h + (fn - FIB[state.offset]) * 21 * state.spread, 360);
+            s = clamp(workS + ((ratio - 0.618) * 90), 24, 94);
+            l = clamp(25 + ((fn * 17 + workL) % 62), 18, 84);
+          } else if (state.algorithm === "phi-harmonic") {
+            const dir = i % 2 === 0 ? 1 : -1;
+            const angleJump = (360 * (1 - ratio)) * Math.ceil(i / 2) * state.spread;
+            h = mod(seedHsl.h + dir * angleJump, 360);
+            s = clamp(workS * (0.72 + ratio * 0.45), 22, 95);
+            l = clamp(22 + mod(workL + i * 38.2 * state.spread, 64), 16, 86);
+          } else if (state.algorithm === "fib-tonal") {
+            const maxF = FIB[state.offset + state.count - 1];
+            const minF = FIB[state.offset];
+            const norm = maxF === minF ? i / Math.max(1, state.count - 1) : (fn - minF) / (maxF - minF);
+            h = mod(seedHsl.h + (norm - 0.5) * 34 * state.spread, 360);
+            s = clamp(workS - Math.abs(norm - 0.45) * 26, 18, 95);
+            l = clamp(14 + norm * 74, 12, 90);
+          }
+
+          // Role-aware contrast tuning for generated Background / Text companions
+          if (i > 0 && state.seedRole === "background" && role.slug === "text") {
+            l = seedHsl.l < 50 ? clamp(90 - (fn % 7), 84, 96) : clamp(12 + (fn % 7), 8, 20);
+            s = clamp(s * 0.35, 6, 28);
+          } else if (i > 0 && state.seedRole === "text" && role.slug === "background") {
+            l = seedHsl.l >= 50 ? clamp(11 + (fn % 6), 8, 18) : clamp(92 - (fn % 6), 86, 97);
+            s = clamp(s * 0.35, 6, 28);
+          }
+
+          h = Math.round(mod(h, 360));
+          s = Math.round(s);
+          l = Math.round(l);
+
+          const rgb = i === 0 ? seedRgb : hslToRgb(h, s, l);
+          const hex = i === 0 ? state.seedHex : rgbToHex(rgb.r, rgb.g, rgb.b);
+          const contrast = getReadableInk(rgb);
+
+          colors.push({
+            index: i,
+            fibIndex,
+            fibValue: fn,
+            roleSlug: role.slug,
+            roleLabel: role.label,
+            isSeed: role.isSeed,
+            h, s, l,
+            rgb,
+            hex,
+            contrast
+          });
+        }
+
+        state.palette = colors;
+        algoDesc.textContent = ALGO_DESCRIPTIONS[state.algorithm];
+        fibSeqDisplay.textContent = `F = [${usedFibs.join(", ")}]`;
+      }
+
+      function subscript(num) {
+        const map = { "0": "₀", "1": "₁", "2": "₂", "3": "₃", "4": "₄", "5": "₅", "6": "₆", "7": "₇", "8": "₈", "9": "₉" };
+        return String(num).split("").map(d => map[d] || d).join("");
+      }
+
+      // Render Swatches
+      function renderSwatches() {
+        swatchesGrid.innerHTML = "";
+        state.palette.forEach(c => {
+          const card = document.createElement("article");
+          card.className = "swatch-card";
+          card.setAttribute("tabindex", "0");
+          card.setAttribute("title", `Click to copy ${c.hex}`);
+          card.innerHTML = `
+            <div class="swatch-color" style="background: ${c.hex}; color: ${c.contrast.ink};">
+              <div class="swatch-top">
+                <span class="fib-badge" style="background: ${c.contrast.pillBg};">F${subscript(c.fibIndex)} = ${c.fibValue}</span>
+                <span class="wcag-badge" style="background: ${c.contrast.pillBg};">${c.contrast.ratio}:1 ${c.contrast.grade}</span>
+              </div>
+              <div class="swatch-bottom">
+                <span class="role-badge" style="background: ${c.contrast.pillBg};">${c.isSeed ? "★ " : ""}${c.roleLabel}</span>
+                <span class="swatch-copy-hint">Copy</span>
+              </div>
+            </div>
+            <div class="swatch-info">
+              <div class="swatch-hex">${c.hex}</div>
+              <div class="swatch-meta">HSL(${c.h}°, ${c.s}%, ${c.l}%)</div>
+              <div class="swatch-meta">RGB(${c.rgb.r}, ${c.rgb.g}, ${c.rgb.b})</div>
+            </div>
+          `;
+          const copyAction = () => copyToClipboard(c.hex, `Copied ${c.hex} (${c.roleLabel})`);
+          card.addEventListener("click", copyAction);
+          card.addEventListener("keydown", e => {
+            if (e.key === "Enter" || e.key === " ") {
+              e.preventDefault();
+              copyAction();
+            }
+          });
+          swatchesGrid.appendChild(card);
+        });
+      }
+
+      // Render Fibonacci Proportion Bar
+      function renderProportionBar() {
+        proportionBar.innerHTML = "";
+        const weights = state.palette.map((_, i) => FIB[state.count - i + 1]);
+        const total = weights.reduce((a, b) => a + b, 0);
+
+        state.palette.forEach((c, i) => {
+          const w = weights[i];
+          const pct = Math.round((w / total) * 100);
+          const seg = document.createElement("div");
+          seg.className = "prop-segment";
+          seg.style.flexGrow = w;
+          seg.style.background = c.hex;
+          seg.style.color = c.contrast.ink;
+          seg.title = `${c.roleLabel}: ${c.hex} (${pct}% weight, F = ${w})`;
+          seg.textContent = pct >= 9 ? `${c.roleLabel} · ${pct}%` : (pct >= 6 ? `${pct}%` : "");
+          seg.addEventListener("click", () => copyToClipboard(c.hex, `Copied ${c.hex}`));
+          proportionBar.appendChild(seg);
+        });
+      }
+
+      // Render Golden Spiral SVG
+      function renderSpiral() {
+        const ns = "http://www.w3.org/2000/svg";
+        spiralSvg.innerHTML = "";
+
+        for (let deg = 0; deg < 360; deg += 10) {
+          const rad1 = (deg - 90) * Math.PI / 180;
+          const rad2 = (deg + 10.5 - 90) * Math.PI / 180;
+          const rOut = 148, rIn = 138;
+          const x1 = Math.cos(rad1) * rOut, y1 = Math.sin(rad1) * rOut;
+          const x2 = Math.cos(rad2) * rOut, y2 = Math.sin(rad2) * rOut;
+          const x3 = Math.cos(rad2) * rIn,  y3 = Math.sin(rad2) * rIn;
+          const x4 = Math.cos(rad1) * rIn,  y4 = Math.sin(rad1) * rIn;
+
+          const path = document.createElementNS(ns, "path");
+          path.setAttribute("d", `M ${x1} ${y1} A ${rOut} ${rOut} 0 0 1 ${x2} ${y2} L ${x3} ${y3} A ${rIn} ${rIn} 0 0 0 ${x4} ${y4} Z`);
+          path.setAttribute("fill", `hsl(${deg}, 80%, 55%)`);
+          path.setAttribute("opacity", "0.75");
+          spiralSvg.appendChild(path);
+        }
+
+        const b = Math.log(PHI) / (Math.PI / 2);
+        let d = "";
+        const steps = 160;
+        const maxTheta = 4.2 * Math.PI;
+        for (let i = 0; i <= steps; i++) {
+          const theta = (i / steps) * maxTheta;
+          const r = 4.5 * Math.exp(b * theta);
+          if (r > 132) break;
+          const angle = theta + (state.palette[0].h - 90) * Math.PI / 180;
+          const x = Math.cos(angle) * r;
+          const y = Math.sin(angle) * r;
+          d += (i === 0 ? `M ${x.toFixed(2)} ${y.toFixed(2)}` : ` L ${x.toFixed(2)} ${y.toFixed(2)}`);
+        }
+
+        const spiralPath = document.createElementNS(ns, "path");
+        spiralPath.setAttribute("d", d);
+        spiralPath.setAttribute("fill", "none");
+        spiralPath.setAttribute("stroke", "currentColor");
+        spiralPath.setAttribute("stroke-opacity", "0.28");
+        spiralPath.setAttribute("stroke-width", "1.5");
+        spiralPath.setAttribute("stroke-dasharray", "3 3");
+        spiralSvg.appendChild(spiralPath);
+
+        const pts = [];
+        state.palette.forEach((c, i) => {
+          const rad = (c.h - 90) * Math.PI / 180;
+          const radius = 26 + (i / Math.max(1, state.count - 1)) * 96;
+          const x = Math.cos(rad) * radius;
+          const y = Math.sin(rad) * radius;
+          pts.push({ x, y, c });
+
+          const ray = document.createElementNS(ns, "line");
+          ray.setAttribute("x1", x);
+          ray.setAttribute("y1", y);
+          ray.setAttribute("x2", Math.cos(rad) * 136);
+          ray.setAttribute("y2", Math.sin(rad) * 136);
+          ray.setAttribute("stroke", c.hex);
+          ray.setAttribute("stroke-width", "1.2");
+          ray.setAttribute("stroke-opacity", "0.45");
+          spiralSvg.appendChild(ray);
+        });
+
+        if (pts.length > 1) {
+          const poly = document.createElementNS(ns, "polyline");
+          poly.setAttribute("points", pts.map(p => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(" "));
+          poly.setAttribute("fill", "none");
+          poly.setAttribute("stroke", "currentColor");
+          poly.setAttribute("stroke-opacity", "0.3");
+          poly.setAttribute("stroke-width", "1.25");
+          spiralSvg.appendChild(poly);
+        }
+
+        pts.forEach(({ x, y, c }) => {
+          const g = document.createElementNS(ns, "g");
+          g.style.cursor = "pointer";
+          g.addEventListener("click", () => copyToClipboard(c.hex, `Copied ${c.hex}`));
+
+          const circle = document.createElementNS(ns, "circle");
+          circle.setAttribute("cx", x);
+          circle.setAttribute("cy", y);
+          circle.setAttribute("r", c.isSeed ? 15 : 12.5);
+          circle.setAttribute("fill", c.hex);
+          circle.setAttribute("stroke", c.contrast.ink);
+          circle.setAttribute("stroke-width", c.isSeed ? "2.6" : "1.8");
+
+          const label = document.createElementNS(ns, "text");
+          label.setAttribute("x", x);
+          label.setAttribute("y", y + 3.5);
+          label.setAttribute("text-anchor", "middle");
+          label.setAttribute("font-size", "9");
+          label.setAttribute("font-weight", "700");
+          label.setAttribute("font-family", "ui-monospace, monospace");
+          label.setAttribute("fill", c.contrast.ink);
+          label.textContent = c.fibValue;
+
+          g.appendChild(circle);
+          g.appendChild(label);
+          spiralSvg.appendChild(g);
+        });
+      }
+
+      // Render Live UI Mockup honoring Seed Role
+      function renderMockup() {
+        const p = state.palette;
+        const byRole = slug => p.find(c => c.roleSlug === slug);
+
+        const primary = byRole("primary") || p[0];
+        const secondary = byRole("secondary") || p[1] || p[0];
+        const accent = byRole("accent") || p[2] || secondary;
+        const bgSwatch = byRole("background");
+        const textSwatch = byRole("text");
+
+        const frame = document.getElementById("mockupFrame");
+        const card = document.getElementById("mockupCard");
+        const cta = document.getElementById("mockupCta");
+        const secBtn = document.getElementById("mockupSec");
+        const dots = document.getElementById("mockupDots");
+        const badges = document.getElementById("mockupBadges");
+        const roleSummary = document.getElementById("mockupRoleSummary");
+
+        roleSummary.textContent = `Seed (${state.seedHex}) assigned as ${getActiveSeedRoleLabel()}`;
+
+        const sortedByL = [...p].sort((a, b) => a.l - b.l);
+        const darkest = sortedByL[0];
+        const lightest = sortedByL[sortedByL.length - 1];
+
+        let frameBg, frameInk, cardBg;
+
+        if (state.seedRole === "background" && bgSwatch) {
+          frameBg = bgSwatch.hex;
+          frameInk = (textSwatch && contrastRatio(bgSwatch.rgb, textSwatch.rgb) >= 3.2)
+            ? textSwatch.hex
+            : bgSwatch.contrast.ink;
+          cardBg = bgSwatch.l < 50
+            ? `hsl(${bgSwatch.h}, ${clamp(bgSwatch.s, 8, 36)}%, ${clamp(bgSwatch.l + 7, 10, 30)}%)`
+            : `hsl(${bgSwatch.h}, ${clamp(bgSwatch.s, 8, 36)}%, ${clamp(bgSwatch.l - 5, 75, 98)}%)`;
+        } else if (state.seedRole === "text" && textSwatch) {
+          frameInk = textSwatch.hex;
+          if (bgSwatch && contrastRatio(bgSwatch.rgb, textSwatch.rgb) >= 3.2) {
+            frameBg = bgSwatch.hex;
+          } else {
+            frameBg = textSwatch.l >= 50 ? "#11151E" : "#F8FAFC";
+          }
+          const bgL = rgbToHsl(...Object.values(hexToRgb(frameBg))).l;
+          cardBg = bgL < 50 ? "rgba(255,255,255,0.06)" : "#FFFFFF";
+        } else {
+          const bgIsDark = darkest.l < 42;
+          frameBg = bgIsDark
+            ? `hsl(${darkest.h}, ${Math.min(darkest.s, 35)}%, 11%)`
+            : `hsl(${lightest.h}, ${Math.min(lightest.s, 30)}%, 95%)`;
+          cardBg = bgIsDark
+            ? `hsl(${darkest.h}, ${Math.min(darkest.s, 32)}%, 17%)`
+            : "#FFFFFF";
+          frameInk = bgIsDark ? "#F3F4F6" : "#14171F";
+        }
+
+        frame.style.background = frameBg;
+        frame.style.color = frameInk;
+        card.style.background = cardBg;
+        card.style.border = `1px solid ${(state.seedRole === "other" ? p[0] : accent).hex}55`;
+
+        cta.style.background = primary.hex;
+        cta.style.color = primary.contrast.ink;
+        cta.textContent = primary.isSeed ? `${primary.roleLabel} (Seed)` : "Primary Action";
+
+        secBtn.style.border = `1.5px solid ${secondary.hex}`;
+        secBtn.style.color = frameInk;
+        secBtn.textContent = secondary.isSeed ? `${secondary.roleLabel} (Seed)` : "Secondary";
+
+        dots.innerHTML = p.slice(0, 5).map(c =>
+          `<span class="mockup-dot" title="${c.roleLabel}: ${c.hex}" style="background:${c.hex}"></span>`
+        ).join("");
+
+        const pillSwatches = state.seedRole === "other"
+          ? [p[0], accent, p[p.length - 1]]
+          : [accent, secondary, p[p.length - 1]];
+
+        badges.innerHTML = pillSwatches.map(c =>
+          `<span class="mockup-pill" style="background:${c.hex}; color:${c.contrast.ink};">${c.roleLabel} · ${c.hex}</span>`
+        ).join("");
+      }
+
+      // Render Export Code
+      function getExportString() {
+        if (state.exportFormat === "css") {
+          const lines = state.palette.map(c =>
+            `  --fib-${c.roleSlug}: ${c.hex}; /* F${c.fibIndex}=${c.fibValue}, hsl(${c.h}, ${c.s}%, ${c.l}%)${c.isSeed ? ", seed" : ""} */`
+          );
+          return `:root {\n${lines.join("\n")}\n}`;
+        }
+        if (state.exportFormat === "json") {
+          const obj = state.palette.map(c => ({
+            role: c.roleLabel,
+            token: `fib-${c.roleSlug}`,
+            isSeed: c.isSeed,
+            fibonacciIndex: c.fibIndex,
+            fibonacciValue: c.fibValue,
+            hex: c.hex,
+            hsl: `hsl(${c.h}, ${c.s}%, ${c.l}%)`
+          }));
+          return JSON.stringify(obj, null, 2);
+        }
+        const entries = state.palette.map(c => `        '${c.roleSlug}': '${c.hex}',`);
+        return `// tailwind.config.js\nmodule.exports = {\n  theme: {\n    extend: {\n      colors: {\n        fib: {\n${entries.join("\n")}\n        }\n      }\n    }\n  }\n}`;
+      }
+
+      function renderExport() {
+        codeOutput.textContent = getExportString();
+      }
+
+      function updateVisibility() {
+        swatchesGrid.classList.toggle("is-hidden", !state.showSwatches);
+        toggleSwatchesBtn.classList.toggle("off", !state.showSwatches);
+        toggleSwatchesBtn.setAttribute("aria-pressed", String(state.showSwatches));
+        swatchesToggleLabel.textContent = state.showSwatches ? "Hide Swatches" : "Show Swatches";
+
+        proportionSection.classList.toggle("is-hidden", !state.showProportions);
+        toggleProportionsBtn.classList.toggle("off", !state.showProportions);
+        toggleProportionsBtn.setAttribute("aria-pressed", String(state.showProportions));
+        proportionsToggleLabel.textContent = state.showProportions ? "Hide Proportions" : "Show Proportions";
+      }
+
+      function updateAll() {
+        generatePalette();
+        renderSwatches();
+        renderProportionBar();
+        renderSpiral();
+        renderMockup();
+        renderExport();
+        updateVisibility();
+      }
+
+      // Clipboard & Toast
+      let toastTimer;
+      function showToast(msg) {
+        toast.textContent = msg;
+        toast.classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toast.classList.remove("show"), 2000);
+      }
+
+      async function copyToClipboard(text, message) {
+        try {
+          await navigator.clipboard.writeText(text);
+          showToast(message);
+        } catch {
+          const ta = document.createElement("textarea");
+          ta.value = text;
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand("copy");
+          ta.remove();
+          showToast(message);
+        }
+      }
+
+      // Download SVG Card
+      function downloadSvgPalette() {
+        const w = 165;
+        const totalW = state.palette.length * w;
+        const h = 250;
+        const rects = state.palette.map((c, i) => `
+          <g transform="translate(${i * w}, 0)">
+            <rect width="${w}" height="180" fill="${c.hex}" />
+            <text x="14" y="28" fill="${c.contrast.ink}" font-family="monospace" font-size="13" font-weight="bold">F${c.fibIndex} = ${c.fibValue}</text>
+            <text x="14" y="164" fill="${c.contrast.ink}" font-family="sans-serif" font-size="11" font-weight="bold">${c.roleLabel.toUpperCase()}</text>
+            <rect y="180" width="${w}" height="70" fill="#14171f" />
+            <text x="14" y="208" fill="#ffffff" font-family="monospace" font-size="15" font-weight="bold">${c.hex}</text>
+            <text x="14" y="230" fill="#9ca3af" font-family="monospace" font-size="11">HSL(${c.h}, ${c.s}%, ${c.l}%)</text>
+          </g>
+        `).join("");
+
+        const svgDoc = `<svg xmlns="http://www.w3.org/2000/svg" width="${totalW}" height="${h}" viewBox="0 0 ${totalW} ${h}">${rects}</svg>`;
+        const blob = new Blob([svgDoc], { type: "image/svg+xml" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `fibonacci-palette-${state.seedHex.slice(1)}.svg`;
+        a.click();
+        URL.revokeObjectURL(url);
+        showToast("Downloaded SVG palette card");
+      }
+
+      // Event Bindings
+      seedPicker.addEventListener("input", e => {
+        state.seedHex = e.target.value.toUpperCase();
+        seedHexInput.value = state.seedHex;
+        updateAll();
+      });
+
+      seedHexInput.addEventListener("input", e => {
+        let val = e.target.value.trim();
+        if (!val.startsWith("#")) val = "#" + val;
+        if (/^#[0-9A-Fa-f]{6}$/.test(val)) {
+          state.seedHex = val.toUpperCase();
+          seedPicker.value = state.seedHex;
+          updateAll();
+        }
+      });
+
+      seedHexInput.addEventListener("blur", () => {
+        seedHexInput.value = state.seedHex;
+      });
+
+      seedRoleSelect.addEventListener("change", e => {
+        state.seedRole = e.target.value;
+        customRoleInput.classList.toggle("is-hidden", state.seedRole !== "other");
+        if (state.seedRole === "other") {
+          customRoleInput.focus();
+        }
+        updateAll();
+      });
+
+      customRoleInput.addEventListener("input", () => {
+        updateAll();
+      });
+
+      algoSelect.addEventListener("change", e => {
+        state.algorithm = e.target.value;
+        updateAll();
+      });
+
+      countSelector.addEventListener("click", e => {
+        const btn = e.target.closest("[data-count]");
+        if (!btn) return;
+        countSelector.querySelectorAll(".seg-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        state.count = Number(btn.dataset.count);
+        updateAll();
+      });
+
+      offsetSlider.addEventListener("input", e => {
+        state.offset = Number(e.target.value);
+        offsetVal.textContent = `F${subscript(state.offset)} = ${FIB[state.offset]}`;
+        updateAll();
+      });
+
+      spreadSlider.addEventListener("input", e => {
+        state.spread = Number(e.target.value);
+        spreadVal.textContent = `${state.spread.toFixed(2).replace(/\.00$/, ".0")}×`;
+        updateAll();
+      });
+
+      toggleSwatchesBtn.addEventListener("click", () => {
+        state.showSwatches = !state.showSwatches;
+        updateVisibility();
+      });
+
+      toggleProportionsBtn.addEventListener("click", () => {
+        state.showProportions = !state.showProportions;
+        updateVisibility();
+      });
+
+      document.getElementById("randomBtn").addEventListener("click", () => {
+        const h = Math.floor(Math.random() * 360);
+        const s = state.seedRole === "background" || state.seedRole === "text"
+          ? 10 + Math.floor(Math.random() * 25)
+          : 55 + Math.floor(Math.random() * 35);
+        const l = state.seedRole === "background"
+          ? (Math.random() > 0.5 ? 8 + Math.floor(Math.random() * 10) : 90 + Math.floor(Math.random() * 7))
+          : state.seedRole === "text"
+            ? (Math.random() > 0.5 ? 10 + Math.floor(Math.random() * 10) : 88 + Math.floor(Math.random() * 9))
+            : 42 + Math.floor(Math.random() * 24);
+        const rgb = hslToRgb(h, s, l);
+        state.seedHex = rgbToHex(rgb.r, rgb.g, rgb.b);
+        seedPicker.value = state.seedHex;
+        seedHexInput.value = state.seedHex;
+        updateAll();
+      });
+
+      document.getElementById("themeBtn").addEventListener("click", () => {
+        const isDark = document.body.getAttribute("data-theme") === "dark";
+        document.body.setAttribute("data-theme", isDark ? "light" : "dark");
+        document.getElementById("themeIcon").textContent = isDark ? "🌙" : "☀️";
+        document.getElementById("themeLabel").textContent = isDark ? "Dark UI" : "Light UI";
+      });
+
+      document.querySelectorAll("[data-export]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll("[data-export]").forEach(b => b.classList.remove("active"));
+          btn.classList.add("active");
+          state.exportFormat = btn.dataset.export;
+          renderExport();
+        });
+      });
+
+      document.getElementById("copyCodeBtn").addEventListener("click", () => {
+        copyToClipboard(getExportString(), `Copied ${state.exportFormat.toUpperCase()} snippet!`);
+      });
+
+      document.getElementById("downloadSvgBtn").addEventListener("click", downloadSvgPalette);
+
+      // Initial render
+      updateAll();
+    })();
+  </script>
+</body>
+</html>
